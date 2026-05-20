@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>勇闖校園</title>
+
+<style>
+body{
+    font-family: Arial;
+    text-align:center;
+    background:#f2f7ff;
+}
+
+h1{
+    background:#4a90e2;
+    color:white;
+    padding:15px;
+}
+
+.container{padding:15px;}
+
+img{
+    width:95%;
+    max-width:320px;
+    border-radius:12px;
+}
+
+/* 🔥 圈叉教具按鈕（升級版） */
+.bigBtn{
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    font-size:60px;
+    border:none;
+    margin:15px;
+    color:white;
+    box-shadow:0 6px 12px rgba(0,0,0,0.2);
+    transition:0.2s;
+}
+
+.bigBtn:active{
+    transform:scale(1.1);
+}
+
+#correctBtn{
+    background:#2ecc71;
+}
+
+#wrongBtn{
+    background:#e74c3c;
+}
+
+/* 一般選項 */
+.option{
+    width:85%;
+    margin:8px auto;
+    padding:15px;
+    font-size:18px;
+    border:none;
+    border-radius:12px;
+    background:white;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+#feedback{
+    font-size:20px;
+    margin:10px;
+}
+
+#nextBtn{
+    background:#4a90e2;
+    color:white;
+    width:85%;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    font-size:18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>勇闖校園</h1>
+
+<div class="container">
+
+<img id="img">
+
+<h2 id="question"></h2>
+
+<div id="options"></div>
+
+<div id="tf" style="display:none;">
+    <button class="bigBtn" id="correctBtn" onclick="answer(true)">⭕</button>
+    <button class="bigBtn" id="wrongBtn" onclick="answer(false)">❌</button>
+</div>
+
+<div id="feedback"></div>
+
+<button id="nextBtn" onclick="nextQ()">下一題</button>
+
+</div>
+
+<script>
+
+let current=0;
+let score=0;
+
+/* 🔥 1–15 題完整 */
+const questions=[
+
+/* 1–5 是非 */
+{
+type:"tf",
+q:"同學插隊時可以推回去嗎？",
+img:"https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif",
+answer:false,
+good:"很好 👍 用說的比較好",
+bad:"推人會讓事情更嚴重"
+},
+{
+type:"tf",
+q:"被碰到不舒服可以說出來嗎？",
+img:"https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif",
+answer:true,
+good:"很好 👍 要保護自己",
+bad:"可以勇敢說出感受"
+},
+{
+type:"tf",
+q:"別人開玩笑不舒服要忍耐嗎？",
+img:"https://media.giphy.com/media/26BRzozg4TCBXv6QU/giphy.gif",
+answer:false,
+good:"很好 👍 可以表達不喜歡",
+bad:"不用忍耐"
+},
+{
+type:"tf",
+q:"別人說話時可以一直插話嗎？",
+img:"https://media.giphy.com/media/1k3X2t9k0f4Q/giphy.gif",
+answer:false,
+good:"很好 👍 要等待",
+bad:"要等別人說完"
+},
+{
+type:"tf",
+q:"朋友難過可以關心他嗎？",
+img:"https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif",
+answer:true,
+good:"很好 👍 很有同理心",
+bad:"關心很重要"
+},
+
+/* 6–10 */
+{
+type:"mc",
+q:"同學借錢你不想借，你怎麼說？",
+img:"https://media.giphy.com/media/26u4cqiYI30juCOGY/giphy.gif",
+options:["走掉","我現在不方便借","罵他"],
+answer:1,
+good:"很好 👍",
+bad:"可以用禮貌拒絕"
+},
+{
+type:"mc",
+q:"有人碰你你不舒服？",
+img:"https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif",
+options:["忍耐","請不要碰我","打他"],
+answer:1,
+good:"很好 👍",
+bad:"要說出來"
+},
+{
+type:"mc",
+q:"同學開你玩笑？",
+img:"https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif",
+options:["一起笑","我不喜歡","生氣離開"],
+answer:1,
+good:"很好 👍",
+bad:"可以說感受"
+},
+{
+type:"mc",
+q:"不熟的人告白？",
+img:"https://media.giphy.com/media/l0HlNQ03J5JxX6lva/giphy.gif",
+options:["答應","我想想","罵他"],
+answer:1,
+good:"很好 👍",
+bad:"可以慢慢想"
+},
+{
+type:"mc",
+q:"同學一直吵你？",
+img:"https://media.giphy.com/media/26tPplGWjN0xLybiU/giphy.gif",
+options:["打他","我需要安靜","不理他"],
+answer:1,
+good:"很好 👍",
+bad:"可以說需求"
+},
+
+/* 🔥 11–15 新增 */
+{
+type:"tf",
+q:"被排擠時可以直接生氣離開嗎？",
+img:"https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif",
+answer:false,
+good:"很好 👍 可以試著加入或詢問",
+bad:"可以試著溝通"
+},
+{
+type:"tf",
+q:"排隊時可以插隊嗎？",
+img:"https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif",
+answer:false,
+good:"很好 👍 要遵守規則",
+bad:"要排隊"
+},
+{
+type:"tf",
+q:"陌生人找你聊天可以保持距離嗎？",
+img:"https://media.giphy.com/media/26BRzozg4TCBXv6QU/giphy.gif",
+answer:true,
+good:"很好 👍 保持安全距離",
+bad:"可以保持界線"
+},
+{
+type:"tf",
+q:"同學吵架可以找老師幫忙嗎？",
+img:"https://media.giphy.com/media/1k3X2t9k0f4Q/giphy.gif",
+answer:true,
+good:"很好 👍",
+bad:"找老師是好方法"
+},
+{
+type:"tf",
+q:"老師提醒時可以馬上安靜嗎？",
+img:"https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif",
+answer:true,
+good:"很好 👍 有禮貌",
+bad:"要遵守規則"
+}
+
+];
+
+function speak(t){
+let msg=new SpeechSynthesisUtterance(t);
+msg.lang="zh-TW";
+speechSynthesis.speak(msg);
+}
+
+function sound(ok){
+let ctx=new AudioContext();
+let o=ctx.createOscillator();
+o.frequency.value=ok?800:200;
+o.connect(ctx.destination);
+o.start();
+setTimeout(()=>o.stop(),200);
+}
+
+function load(){
+let q=questions[current];
+
+document.getElementById("img").src=q.img;
+document.getElementById("question").innerText=q.q;
+speak(q.q);
+
+document.getElementById("feedback").innerText="";
+
+let tf=document.getElementById("tf");
+let opt=document.getElementById("options");
+opt.innerHTML="";
+
+if(q.type==="tf"){
+tf.style.display="block";
+}else{
+tf.style.display="none";
+q.options.forEach(o=>{
+let b=document.createElement("button");
+b.className="option";
+b.innerText=o;
+b.onclick=()=>check(q.options.indexOf(o));
+opt.appendChild(b);
+});
+}
+}
+
+function answer(v){
+let q=questions[current];
+if(v===q.answer){
+score++; sound(true);
+document.getElementById("feedback").innerText=q.good;
+}else{
+sound(false);
+document.getElementById("feedback").innerText=q.bad;
+}
+}
+
+function check(i){
+let q=questions[current];
+if(i===q.answer){
+score++; sound(true);
+document.getElementById("feedback").innerText=q.good;
+}else{
+sound(false);
+document.getElementById("feedback").innerText=q.bad;
+}
+}
+
+function nextQ(){
+current++;
+if(current<questions.length){
+load();
+}else{
+document.querySelector(".container").innerHTML=
+`<h2>完成！分數：${score}/15</h2>
+<button onclick="location.reload()">再玩一次</button>`;
+}
+}
+
+load();
+
+</script>
+
+</body>
+</html>
